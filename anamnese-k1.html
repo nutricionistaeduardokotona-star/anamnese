@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anamnese K1 + Gerador IA — Painel Operacional</title>
+<style>
+  :root{
+    --ink:#141d19; --soft:#5a6b63; --line:#e2e8e4; --bg:#f4f6f4;
+    --card:#fff; --moss:#2f6b4f; --moss-d:#224e3a; --amber:#c17a35;
+    --amber-bg:#fdf6ec; --blue:#2f5a8f; --blue-bg:#eef3f9; --danger:#b23c3c;
+    --r:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:24px 16px 90px}
+
+  header{border-bottom:2px solid var(--moss);padding-bottom:16px;margin-bottom:8px}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--moss);font-weight:700}
+  h1{font-size:25px;margin:6px 0 4px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--soft);font-size:14.5px}
+
+  nav{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px}
+  nav a{font-size:13px;font-weight:600;text-decoration:none;color:var(--moss-d);background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:999px}
+  nav a:hover{background:var(--moss);color:#fff;border-color:var(--moss)}
+
+  section{margin-bottom:34px;scroll-margin-top:70px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .sec-head h2{font-size:19px;margin:0;color:var(--moss-d)}
+  .sec-head .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#fff;background:var(--moss);padding:3px 8px;border-radius:6px}
+  .sec-desc{color:var(--soft);font-size:13.5px;margin:0 0 16px}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+  .q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .q-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;text-transform:none;letter-spacing:0}
+  .pill.txt{background:#eef2f0;color:#4a6b5a}
+  .pill.alt{background:#e8eff6;color:#3a5f8a}
+  .pill.multi{background:#f3ecf6;color:#7a4f8f}
+  .pill.obr{background:#fbeaea;color:var(--danger)}
+  .q-text{font-size:15.5px;font-weight:600;margin:0}
+  .opts{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .opts li{font-size:13px;background:#f6f8f6;border:1px solid var(--line);border-radius:7px;padding:5px 10px;color:var(--ink)}
+  .why{font-size:12.5px;color:var(--soft);margin:10px 0 0;padding-left:12px;border-left:2px solid var(--line);font-style:italic}
+
+  .copy{flex-shrink:0;border:none;background:var(--moss);color:#fff;font-weight:700;font-size:12.5px;padding:8px 13px;border-radius:8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .copy:hover{background:var(--moss-d)}
+  .copy.done{background:var(--amber)}
+
+  .instr{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:var(--r);padding:16px;margin-bottom:14px}
+  .instr h3{margin:0 0 4px;font-size:15px;color:var(--blue)}
+  .instr .ctx{font-size:12.5px;color:var(--soft);margin:0 0 12px}
+  .instr pre{background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:13px;margin:0 0 10px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px;line-height:1.55;color:var(--ink)}
+  .char{font-size:11px;color:var(--soft);font-weight:600}
+  .copy-wide{width:100%;margin-top:2px}
+
+  .map{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+  .map table{width:100%;border-collapse:collapse}
+  .map th{background:var(--moss-d);color:#fff;text-align:left;padding:10px 13px;font-size:12.5px}
+  .map td{padding:11px 13px;border-top:1px solid var(--line);font-size:13px;vertical-align:top}
+  .map tr td:first-child{font-weight:700;color:var(--moss-d);width:36%}
+  .map code{background:#f2f5f3;padding:1px 5px;border-radius:4px;font-size:12px}
+
+  .note{background:var(--amber-bg);border:1px solid #ecd9bf;border-radius:var(--r);padding:14px 16px;font-size:13.5px;color:#7a5320;margin-bottom:16px}
+  .note strong{color:#5f3f18}
+
+  footer{margin-top:40px;font-size:12px;color:var(--soft);text-align:center;border-top:1px solid var(--line);padding-top:16px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--moss-d);color:#fff;padding:11px 20px;border-radius:10px;font-size:13.5px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(max-width:560px){.q-top{flex-direction:column}.copy{align-self:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Método K1 · Painel Operacional</div>
+    <h1>Anamnese + Gerador de IA (Prime)</h1>
+    <p>Clique em <strong>Copiar</strong> em cada campo e cole na Prime. Sem digitar nada à mão.</p>
+  </header>
+
+  <nav>
+    <a href="#como">Como usar</a>
+    <a href="#anamnese">Anamnese</a>
+    <a href="#instr">Instruções IA</a>
+    <a href="#mapa">Mapa de transporte</a>
+  </nav>
+
+  <section id="como">
+    <div class="note">
+      <strong>A lógica em 1 minuto.</strong> A anamnese <em>coleta</em> o que os dropdowns do gerador não perguntam (emocional, histórico de dietas, medicação, local de treino). Depois você lê a resposta e <em>transporta</em> o essencial para o campo de instruções do gerador (500 caracteres), usando o Mapa de Transporte lá no fim. Assim a IA para de cuspir treino/dieta genérico e passa a seguir o seu método. Você nunca usa piloto automático puro: gera o rascunho, refina, assume a autoria.
+    </div>
+  </section>
+
+  <section id="anamnese">
+    <div class="sec-head"><h2>Anamnese K1 completa</h2></div>
+    <p class="sec-desc">Monte na Prime como anamnese nova. Cada card = uma pergunta. O selo indica o tipo de resposta a escolher no app e se marcar como obrigatória. As alternativas de múltipla escolha estão listadas — adicione uma a uma.</p>
+
+    <!-- BLOCO 1 -->
+    <div class="sec-head" style="margin-top:8px"><h2 style="font-size:16px">1 · Objetivo e expectativa</h2></div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill txt">Texto</span><span class="pill obr">Obrigatória</span></div>
+          <p class="q-text" data-copy>Qual é o seu principal objetivo neste acompanhamento? Descreva com suas palavras.</p>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Deixa o paciente falar antes de encaixar em dropdown. O texto livre vira insumo de conteúdo e revela a real motivação.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Você tem um prazo ou data específica em mente para atingir esse objetivo?</p>
+          <ul class="opts"><li>Sim, tenho uma data</li><li>Tenho ideia, mas flexível</li><li>Sem prazo definido</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Prazo rígido é sinal de risco de frustração. Ajuda você a alinhar expectativa (ex: os 15kg da paciente até dezembro).</p>
+    </div>
+
+    <!-- BLOCO 2 -->
+    <div class="sec-head" style="margin-top:22px"><h2 style="font-size:16px">2 · Histórico de dietas <span class="tag">diferencial K1</span></h2></div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Quantas dietas ou tentativas de emagrecimento você já fez na vida?</p>
+          <ul class="opts"><li>Nenhuma, é a primeira</li><li>1 a 3</li><li>4 a 10</li><li>Mais de 10, perdi a conta</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Mede o histórico de restrição. "Perdi a conta" = paciente clássico do ciclo restrição-culpa-compulsão.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill txt">Texto</span></div>
+          <p class="q-text" data-copy>O que já te fez desistir ou abandonar uma dieta antes? Descreva o que costuma acontecer.</p>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Ouro puro: alimenta o banco de objeções e mostra o padrão de falha para você prevenir na prescrição.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Você já passou por efeito sanfona (perder peso e recuperar depois)?</p>
+          <ul class="opts"><li>Sim, várias vezes</li><li>Sim, uma vez</li><li>Nunca</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Efeito sanfona recorrente pede foco em sustentabilidade, não velocidade. Direciona a instrução da dieta.</p>
+    </div>
+
+    <!-- BLOCO 3 -->
+    <div class="sec-head" style="margin-top:22px"><h2 style="font-size:16px">3 · Comportamento alimentar e emocional <span class="tag">coração do método</span></h2></div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Com que frequência você come por motivo emocional (ansiedade, tédio, estresse, tristeza) e não por fome física?</p>
+          <ul class="opts"><li>Quase todos os dias</li><li>Algumas vezes por semana</li><li>Raramente</li><li>Nunca percebi isso em mim</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Distingue fome física de emocional: a base de todo o seu posicionamento.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Em qual período do dia você sente mais dificuldade de controle com a comida?</p>
+          <ul class="opts"><li>Manhã</li><li>Tarde</li><li>Noite / após o jantar</li><li>Madrugada</li><li>Não tenho um período específico</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Mapeia a compulsão noturna. Direciona a instrução da dieta a criar estratégia para o horário de risco.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Depois de comer algo fora do planejado, o que você costuma sentir?</p>
+          <ul class="opts"><li>Culpa forte, sensação de fracasso</li><li>Um pouco de culpa, mas passa</li><li>Indiferença, sigo em frente</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Mede a culpa, o motor do ciclo. "Culpa forte" pede linguagem acolhedora e abordagem antirrestrição.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill txt">Texto</span></div>
+          <p class="q-text" data-copy>Existe algum alimento ou situação que costuma disparar episódios de comer sem controle? Qual?</p>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Identifica gatilhos concretos para trabalhar o "o que fazer no momento da crise".</p>
+    </div>
+
+    <!-- BLOCO 4 -->
+    <div class="sec-head" style="margin-top:22px"><h2 style="font-size:16px">4 · Medicação e saúde <span class="tag">gatilho Mounjaro</span></h2></div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span><span class="pill obr">Obrigatória</span></div>
+          <p class="q-text" data-copy>Você faz uso atual de alguma medicação para emagrecer (Mounjaro/Ozempic, Saxenda, sibutramina ou outra)?</p>
+          <ul class="opts"><li>Sim, agonista GLP-1 (Mounjaro/Ozempic/Saxenda)</li><li>Sim, outro medicamento</li><li>Não, mas já usei</li><li>Nunca usei</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Este campo decide qual instrução de dieta você usa. GLP-1 = déficit agressivo seguro + proteína alta.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill txt">Texto</span></div>
+          <p class="q-text" data-copy>Possui alguma condição de saúde, lesão ou dor articular que devemos considerar no treino? Descreva.</p>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Segurança do treino. Direciona adaptações e alertas na instrução.</p>
+    </div>
+
+    <!-- BLOCO 5 -->
+    <div class="sec-head" style="margin-top:22px"><h2 style="font-size:16px">5 · Contexto de treino</h2></div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span><span class="pill obr">Obrigatória</span></div>
+          <p class="q-text" data-copy>Onde você pretende treinar?</p>
+          <ul class="opts"><li>Academia completa</li><li>Academia básica/limitada</li><li>Em casa</li><li>Ar livre / parque</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Corrige a lacuna da anamnese padrão, que era academia-cêntrica. Destrava o cenário de treino em casa.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill txt">Texto</span></div>
+          <p class="q-text" data-copy>Se treina em casa ou ar livre, o que você tem disponível? (halteres, elásticos, bike, ou nada por enquanto)</p>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Define se a instrução do treino precisa contar com peso caseiro.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Quantos dias por semana você consegue treinar de forma realista?</p>
+          <ul class="opts"><li>2 dias</li><li>3 dias</li><li>4 dias</li><li>5 ou mais</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">"Realista" reduz o abandono por meta inflada. Alimenta o dropdown de frequência do gerador.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Como você avalia sua experiência com treino hoje?</p>
+          <ul class="opts"><li>Iniciante total</li><li>Já treinei e parei</li><li>Treino há algum tempo</li><li>Experiente</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Alimenta o dropdown de nível. "Já treinei e parei" pede readaptação, não nível zero.</p>
+    </div>
+
+    <!-- BLOCO 6 -->
+    <div class="sec-head" style="margin-top:22px"><h2 style="font-size:16px">6 · Rotina e preferências</h2></div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Como é sua rotina de trabalho no dia a dia?</p>
+          <ul class="opts"><li>Sentada a maior parte do tempo</li><li>Em pé / me movimento bastante</li><li>Intercalo sentada e em pé</li><li>Trabalho físico pesado</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Define o nível de atividade no gerador de dieta (impacta o cálculo calórico).</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill txt">Texto</span></div>
+          <p class="q-text" data-copy>Quais alimentos você mais gosta e quais não abre mão de forma alguma?</p>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Dieta que respeita preferência tem adesão. Vai direto para a instrução "cardápio com alimentos que gosta".</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill txt">Texto</span></div>
+          <p class="q-text" data-copy>Tem algum alimento que você detesta, tem alergia ou intolerância? Liste.</p>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Evita que a IA sugira algo que o paciente não come. Entra como restrição na instrução.</p>
+    </div>
+
+    <div class="q">
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span></div>
+          <p class="q-text" data-copy>Quantas refeições por dia se encaixam melhor na sua rotina?</p>
+          <ul class="opts"><li>3 refeições</li><li>4 refeições</li><li>5 refeições</li><li>6 ou mais</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Alimenta o dropdown de número de refeições. Rotina > teoria: nº que cabe na vida dela.</p>
+    </div>
+
+  </section>
+
+  <section id="instr">
+    <div class="sec-head"><h2>Instruções para o gerador de IA</h2></div>
+    <p class="sec-desc">No gerador (treino ou dieta), escolha <strong>Personalização avançada</strong>, preencha os dropdowns e cole a instrução certa no campo de 500 caracteres. Escolha a versão pelo perfil do paciente.</p>
+
+    <div class="instr">
+      <h3>Treino · versão genérica</h3>
+      <p class="ctx">Serve para qualquer paciente. Use quando o perfil não pede calibragem específica.</p>
+      <pre data-copy>Priorize técnica, segurança articular e aderência antes de intensidade. Controle intensidade por RIR (2-3 nas séries iniciais). Progressão em blocos de 4 semanas: primeiro repetições, depois carga. Inclua aquecimento dinâmico no início e ofereça 2 substituições por exercício. Respeite dias, tempo e equipamentos informados. Se houver lesão ou condição clínica, adapte e sinalize. Divisão sem repetir o mesmo estímulo em dias seguidos.</pre>
+      <div class="char">≈ 440 caracteres</div>
+      <button class="copy copy-wide">Copiar instrução</button>
+    </div>
+
+    <div class="instr">
+      <h3>Treino · versão K1 (mulher / emagrecimento)</h3>
+      <p class="ctx">Seu público principal. Densidade, glúteo/inferiores, peso caseiro se treino em casa.</p>
+      <pre data-copy>Público: mulher, foco emagrecimento sustentável e aderência. Priorize densidade (super-séries, descanso curto) e maior volume em glúteo e inferiores. Controle por RIR 2-3. Aquecimento dinâmico no início; alongamento só se solicitado. 2 substituições por exercício, uma mais fácil. Progressão em 4 semanas (reps depois carga). Se treino em casa, use peso corporal e cargas caseiras (mochila, garrafa). Evite alto impacto se sobrepeso/obesidade.</pre>
+      <div class="char">≈ 460 caracteres</div>
+      <button class="copy copy-wide">Copiar instrução</button>
+    </div>
+
+    <div class="instr">
+      <h3>Dieta · SEM medicação (abordagem antirrestrição)</h3>
+      <p class="ctx">Padrão do método. Paciente sem GLP-1. Foco em aderência e controle da compulsão.</p>
+      <pre data-copy>Priorize aderência e sustentabilidade acima de velocidade. Evite déficit agressivo: use déficit leve (-15%) como padrão. Monte cardápio flexível, com alimentos que a paciente gosta e realista pra rotina, evitando restrição excessiva que gere compulsão. Inclua estratégia para o período noturno (maior risco de descontrole). Distribua proteína ao longo do dia. Não elimine grupos alimentares. Linguagem acolhedora, sem tom punitivo.</pre>
+      <div class="char">≈ 450 caracteres</div>
+      <button class="copy copy-wide">Copiar instrução</button>
+    </div>
+
+    <div class="instr">
+      <h3>Dieta · COM Mounjaro / GLP-1</h3>
+      <p class="ctx">Paciente em agonista GLP-1. Déficit agressivo é seguro; o risco vira perda de massa magra.</p>
+      <pre data-copy>Paciente em uso de agonista GLP-1 (tirzepatida). Apetite e saciedade alterados farmacologicamente, o que permite déficit mais acentuado (-25%) com segurança de aderência. PRIORIZE proteína alta para preservar massa magra (risco de perda muscular nesse contexto). Refeições menores e mais frequentes ou conforme tolerância, já que saciedade precoce é comum. Reforce hidratação e fibras (constipação frequente). Monitore ingestão mínima adequada.</pre>
+      <div class="char">≈ 460 caracteres</div>
+      <button class="copy copy-wide">Copiar instrução</button>
+    </div>
+  </section>
+
+  <section id="mapa">
+    <div class="sec-head"><h2>Mapa de transporte</h2></div>
+    <p class="sec-desc">A ponte anti-improviso: leu a resposta da anamnese à esquerda, faz a ação à direita no gerador. Transforma seu fluxo numa linha de montagem.</p>
+
+    <div class="map">
+      <table>
+        <tr><th>Se na anamnese o paciente respondeu…</th><th>No gerador você faz…</th></tr>
+        <tr><td>Usa GLP-1 (Mounjaro/Ozempic)</td><td>Dieta: dropdown <code>Déficit agressivo (-25%)</code> + instrução "COM Mounjaro"</td></tr>
+        <tr><td>Não usa medicação + histórico de compulsão/sanfona</td><td>Dieta: <code>Déficit leve (-15%)</code> + instrução "SEM medicação"</td></tr>
+        <tr><td>Dificuldade de controle à noite</td><td>Reforce no fim da instrução: "atenção especial ao período noturno"</td></tr>
+        <tr><td>Culpa forte após sair do plano</td><td>Mantenha instrução antirrestrição; evite déficit agressivo mesmo sem medicação</td></tr>
+        <tr><td>Treina em casa</td><td>Treino: dropdown <code>Em casa</code> + instrução K1; cite peso caseiro disponível</td></tr>
+        <tr><td>Mulher + objetivo emagrecer</td><td>Treino: instrução K1 (glúteo/inferiores, densidade)</td></tr>
+        <tr><td>Lesão ou dor articular relatada</td><td>Cole a restrição no campo "Restrições" do gerador + reforce "adaptar e sinalizar"</td></tr>
+        <tr><td>"Já treinei e parei"</td><td>Treino: dropdown nível <code>Intermediário</code> com ressalva de readaptação nas 2 primeiras semanas</td></tr>
+        <tr><td>Rotina em pé / muito ativa</td><td>Dieta: nível de atividade <code>Muito ativo</code> (não subestime o gasto)</td></tr>
+      </table>
+    </div>
+
+    <div class="note">
+      <strong>Regra de ouro do fluxo.</strong> Gere sempre em <em>Personalização avançada</em>, nunca piloto automático puro. A IA entrega o rascunho, você refina e assume a prescrição. O gerador é acelerador, não substituto: é isso que mantém a responsabilidade técnica no seu nome, como o próprio aviso da Prime exige.
+    </div>
+  </section>
+
+  <footer>Método K1 · uso interno · Eduardo Kotona</footer>
+</div>
+
+<div class="toast" id="toast">Copiado ✓</div>
+
+<script>
+  const toast = document.getElementById('toast');
+  function ping(){ toast.classList.add('show'); clearTimeout(window._t); window._t=setTimeout(()=>toast.classList.remove('show'),1300); }
+  document.querySelectorAll('.copy').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const card = btn.closest('.q, .instr');
+      const el = card.querySelector('[data-copy]');
+      const txt = el.textContent.trim();
+      navigator.clipboard.writeText(txt).then(()=>{
+        const orig = btn.textContent;
+        btn.textContent='Copiado ✓'; btn.classList.add('done');
+        ping();
+        setTimeout(()=>{btn.textContent=orig;btn.classList.remove('done')},1300);
+      });
+    });
+  });
+</script>
+</body>
+</html>
