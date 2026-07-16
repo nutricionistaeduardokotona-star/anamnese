@@ -31,6 +31,14 @@
   .sec-desc{color:var(--soft);font-size:13.5px;margin:0 0 16px}
 
   .q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+  .q.new{border:2px solid var(--blue);background:var(--blue-bg);position:relative}
+  .q.new .copy{background:var(--blue)}
+  .q.new .copy:hover{background:#264a75}
+  .pill.novo{background:var(--blue);color:#fff}
+  .newbar{display:inline-flex;align-items:center;gap:6px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+  .map tr.new-row td{background:var(--blue-bg)}
+  .map tr.new-row td:first-child{color:var(--blue)}
+  .instr .add{background:var(--blue-bg);border:1px dashed var(--blue);border-radius:8px;padding:9px 11px;margin:8px 0 0;font-size:12.5px;color:var(--blue)}
   .q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
   .q-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .pill{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;text-transform:none;letter-spacing:0}
@@ -87,6 +95,9 @@
   </nav>
 
   <section id="como">
+    <div class="note" style="background:var(--blue-bg);border-color:#bcd0e8;color:var(--blue)">
+      <strong>⟵ O que mudou nesta versão.</strong> Tudo que está <strong>em azul</strong> é novo. Como você já passou a versão anterior para a Prime, edite <em>só</em> os itens azuis: duas perguntas novas na anamnese (tempo de treino contínuo e condição respiratória/cardio), duas linhas novas no Mapa de Transporte e um complemento de instrução de aeróbico. O resto continua igual ao que você já cadastrou.
+    </div>
     <div class="note">
       <strong>A lógica em 1 minuto.</strong> A anamnese <em>coleta</em> o que os dropdowns do gerador não perguntam (emocional, histórico de dietas, medicação, local de treino). Depois você lê a resposta e <em>transporta</em> o essencial para o campo de instruções do gerador (500 caracteres), usando o Mapa de Transporte lá no fim. Assim a IA para de cuspir treino/dieta genérico e passa a seguir o seu método. Você nunca usa piloto automático puro: gera o rascunho, refina, assume a autoria.
     </div>
@@ -236,6 +247,19 @@
       <p class="why">Segurança do treino. Direciona adaptações e alertas na instrução.</p>
     </div>
 
+    <div class="q new">
+      <div class="newbar">＋ Novo · adicionar</div>
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span><span class="pill novo">Novo</span></div>
+          <p class="q-text" data-copy>Você tem alguma condição respiratória ou cardiovascular (asma, bronquite, pressão alta, arritmia)?</p>
+          <ul class="opts"><li>Sim, respiratória (asma/bronquite)</li><li>Sim, cardiovascular (pressão/coração)</li><li>Ambas</li><li>Não</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">O emagrecimento quase sempre envolve aeróbico, e asma/bronquite ou problema cardíaco exigem modular a intensidade. A anamnese padrão registra a patologia solta, mas não força você a cruzar com o cardio. (Aprendizado do formulário real: paciente com bronquite asmática que listou corrida e bike.)</p>
+    </div>
+
     <!-- BLOCO 5 -->
     <div class="sec-head" style="margin-top:22px"><h2 style="font-size:16px">5 · Contexto de treino</h2></div>
 
@@ -284,6 +308,19 @@
         <button class="copy">Copiar</button>
       </div>
       <p class="why">Alimenta o dropdown de nível. "Já treinei e parei" pede readaptação, não nível zero.</p>
+    </div>
+
+    <div class="q new">
+      <div class="newbar">＋ Novo · adicionar</div>
+      <div class="q-top">
+        <div>
+          <div class="q-label"><span class="pill alt">Alternativa</span><span class="pill novo">Novo</span></div>
+          <p class="q-text" data-copy>Há quanto tempo você treina de forma contínua (sem grandes pausas)?</p>
+          <ul class="opts"><li>Menos de 3 meses</li><li>3 a 6 meses</li><li>6 meses a 1 ano</li><li>Mais de 1 ano</li></ul>
+        </div>
+        <button class="copy">Copiar</button>
+      </div>
+      <p class="why">Cruza com a pergunta anterior para evitar a armadilha do "intermediário de 6 semanas". Se tempo &lt; 3 meses, trate como iniciante mesmo que a pessoa marque intermediário. (Aprendizado do formulário real.)</p>
     </div>
 
     <!-- BLOCO 6 -->
@@ -355,6 +392,9 @@
       <pre data-copy>Público: mulher, foco emagrecimento sustentável e aderência. Priorize densidade (super-séries, descanso curto) e maior volume em glúteo e inferiores. Controle por RIR 2-3. Aquecimento dinâmico no início; alongamento só se solicitado. 2 substituições por exercício, uma mais fácil. Progressão em 4 semanas (reps depois carga). Se treino em casa, use peso corporal e cargas caseiras (mochila, garrafa). Evite alto impacto se sobrepeso/obesidade.</pre>
       <div class="char">≈ 460 caracteres</div>
       <button class="copy copy-wide">Copiar instrução</button>
+      <div class="add"><strong>＋ Novo:</strong> se o paciente marcou condição respiratória ou cardiovascular, acrescente esta frase ao fim da instrução antes de gerar (cabe nos 500):</div>
+      <pre data-copy style="border-color:var(--blue)">Paciente com condição respiratória/cardiovascular: mantenha aeróbico em intensidade leve a moderada, evite HIIT e alto impacto, priorize progressão gradual e pausas conforme necessidade.</pre>
+      <button class="copy copy-wide" style="background:var(--blue)">Copiar complemento</button>
     </div>
 
     <div class="instr">
@@ -390,6 +430,8 @@
         <tr><td>Lesão ou dor articular relatada</td><td>Cole a restrição no campo "Restrições" do gerador + reforce "adaptar e sinalizar"</td></tr>
         <tr><td>"Já treinei e parei"</td><td>Treino: dropdown nível <code>Intermediário</code> com ressalva de readaptação nas 2 primeiras semanas</td></tr>
         <tr><td>Rotina em pé / muito ativa</td><td>Dieta: nível de atividade <code>Muito ativo</code> (não subestime o gasto)</td></tr>
+        <tr class="new-row"><td>Nível "intermediário/experiente" MAS tempo &lt; 3 meses ⟵ novo</td><td>Treino: rebaixe para <code>Iniciante</code>. Tempo de prática vence a autopercepção. Evita volume acima do que aguenta.</td></tr>
+        <tr class="new-row"><td>Condição respiratória ou cardiovascular ⟵ novo</td><td>Treino: na instrução, module o aeróbico ("intensidade leve a moderada, evite HIIT / alta intensidade"); cole a condição no campo Restrições.</td></tr>
       </table>
     </div>
 
@@ -409,7 +451,12 @@
   document.querySelectorAll('.copy').forEach(btn=>{
     btn.addEventListener('click',()=>{
       const card = btn.closest('.q, .instr');
-      const el = card.querySelector('[data-copy]');
+      // pega o [data-copy] mais próximo ACIMA do botão (suporta múltiplos por card)
+      const all = [...card.querySelectorAll('[data-copy]')];
+      let el = all[0];
+      for(const cand of all){
+        if(cand.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING) el = cand;
+      }
       const txt = el.textContent.trim();
       navigator.clipboard.writeText(txt).then(()=>{
         const orig = btn.textContent;
